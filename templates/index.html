@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cookie Pie - Sistema de Gestão</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <!-- Tela de Login -->
+    <div id="login-screen" class="login-container">
+        <div class="login-card">
+            <h1>Cookie Pie 🍪</h1>
+            <form id="login-form">
+                <div class="form-group">
+                    <label for="email">E-mail</label>
+                    <input type="email" id="email" placeholder="seu@email.com" required>
+                </div>
+                <div class="form-group">
+                    <label for="password">Senha</label>
+                    <input type="password" id="password" placeholder="Sua senha" required>
+                </div>
+                <button type="submit" class="btn">ENTRAR</button>
+                <p id="login-error" style="color: var(--error); margin-top: 1rem; display: none;">E-mail ou senha incorretos.</p>
+            </form>
+        </div>
+    </div>
+
+    <!-- Layout Principal (Painel) -->
+    <div id="main-screen" class="main-layout hidden">
+        <aside class="sidebar">
+            <h2>Cookie Pie</h2>
+            <ul class="nav-menu">
+                <li class="nav-item active" data-target="dashboard">Painel</li>
+                <li class="nav-item" data-target="products">Produtos</li>
+                <li class="nav-item" data-target="clients">Clientes</li>
+                <li class="nav-item" data-target="sales">Vendas</li>
+                <li class="nav-item" data-target="inventory">Estoque</li>
+                <li class="nav-item" data-target="search">Consultas</li>
+                <li class="nav-item" id="logout-btn" style="margin-top: 2rem; background: var(--error);">Sair</li>
+            </ul>
+        </aside>
+
+        <main class="content-area">
+            <!-- Seção Painel -->
+            <section id="dashboard-section" class="content-section">
+                <h1>Painel de Controle</h1>
+                <div class="dashboard-grid">
+                    <div class="stat-card">
+                        <h3>Total de Vendas</h3>
+                        <div id="total-sales" class="value">R$ 0,00</div>
+                    </div>
+                    <div class="stat-card">
+                        <h3>Total de Produtos</h3>
+                        <div id="total-products" class="value">0</div>
+                    </div>
+                    <div class="stat-card">
+                        <h3>Produto Mais Vendido</h3>
+                        <div id="top-product" class="value">-</div>
+                    </div>
+                    <div class="stat-card">
+                        <h3>Itens em Estoque</h3>
+                        <div id="total-stock" class="value">0</div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Seção Produtos -->
+            <section id="products-section" class="content-section hidden">
+                <h1>Gestão de Produtos</h1>
+                <div class="login-card" style="max-width: 100%; margin-bottom: 2rem; text-align: left;">
+                    <form id="product-form">
+                        <input type="hidden" id="product-id">
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                            <div class="form-group">
+                                <label>Nome do Produto</label>
+                                <input type="text" id="p-name" required>
+                            </div>
+                            <div class="form-group">
+                                <label>Preço (R$)</label>
+                                <input type="number" step="0.01" id="p-price" required>
+                            </div>
+                            <div class="form-group">
+                                <label>Quantidade Inicial</label>
+                                <input type="number" id="p-qty" required>
+                            </div>
+                            <div class="form-group">
+                                <label>Categoria</label>
+                                <select id="p-category">
+                                    <option value="Tradicional">Tradicional</option>
+                                    <option value="Recheado">Recheado</option>
+                                    <option value="Especial">Especial</option>
+                                </select>
+                            </div>
+                        </div>
+                        <button type="submit" class="btn">Salvar Produto</button>
+                    </form>
+                </div>
+                <table id="products-table">
+                    <thead>
+                        <tr>
+                            <th>Nome</th>
+                            <th>Preço</th>
+                            <th>Qtd</th>
+                            <th>Categoria</th>
+                            <th>Ações</th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+            </section>
+
+            <!-- Seção Clientes -->
+            <section id="clients-section" class="content-section hidden">
+                <h1>Gestão de Clientes</h1>
+                <div class="login-card" style="max-width: 100%; margin-bottom: 2rem; text-align: left;">
+                    <form id="client-form">
+                        <input type="hidden" id="client-id">
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                            <div class="form-group">
+                                <label>Nome do Cliente</label>
+                                <input type="text" id="c-name" required>
+                            </div>
+                            <div class="form-group">
+                                <label>Contato (Telefone/E-mail)</label>
+                                <input type="text" id="c-contact" required>
+                            </div>
+                        </div>
+                        <button type="submit" class="btn">Salvar Cliente</button>
+                    </form>
+                </div>
+                <table id="clients-table">
+                    <thead>
+                        <tr>
+                            <th>Nome</th>
+                            <th>Contato</th>
+                            <th>Ações</th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+            </section>
+
+            <!-- Seção Vendas -->
+            <section id="sales-section" class="content-section hidden">
+                <h1>Registrar Venda</h1>
+                <div class="login-card" style="max-width: 600px; text-align: left;">
+                    <form id="sale-form">
+                        <div class="form-group">
+                            <label>Selecionar Cliente</label>
+                            <select id="s-client" required></select>
+                        </div>
+                        <div class="form-group">
+                            <label>Selecionar Produto</label>
+                            <select id="s-product" required></select>
+                        </div>
+                        <div class="form-group">
+                            <label>Quantidade</label>
+                            <input type="number" id="s-qty" min="1" value="1" required>
+                        </div>
+                        <button type="submit" class="btn">Finalizar Venda</button>
+                    </form>
+                </div>
+            </section>
+
+            <!-- Seção Estoque -->
+            <section id="inventory-section" class="content-section hidden">
+                <h1>Controle de Estoque</h1>
+                <table id="inventory-table">
+                    <thead>
+                        <tr>
+                            <th>Produto</th>
+                            <th>Qtd Disponível</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+            </section>
+
+            <!-- Seção Consultas -->
+            <section id="search-section" class="content-section hidden">
+                <h1>Consultas e Histórico</h1>
+                <div class="search-bar">
+                    <input type="text" id="search-input" placeholder="Buscar produtos, clientes ou vendas...">
+                </div>
+                <div id="search-results">
+                    <h3>Histórico de Vendas</h3>
+                    <table id="sales-history-table">
+                        <thead>
+                            <tr>
+                                <th>Data</th>
+                                <th>Cliente</th>
+                                <th>Produto</th>
+                                <th>Qtd</th>
+                                <th>Total</th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Scripts: db.js deve ser o primeiro (inicializa o DB global) -->
+    <script src="{{ url_for('static', filename='js/db.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/auth.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/products.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/clientes.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/sales.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/inovetory.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/dshboard.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/search.js') }}"></script>
+    <script>
+        // Navegação entre seções
+        document.querySelectorAll('.nav-item[data-target]').forEach(item => {
+            item.addEventListener('click', () => {
+                const target = item.getAttribute('data-target');
+
+                // Atualizar menu
+                document.querySelectorAll('.nav-item').forEach(i => i.classList.remove('active'));
+                item.classList.add('active');
+
+                // Mostrar seção
+                document.querySelectorAll('.content-section').forEach(s => s.classList.add('hidden'));
+                document.getElementById(`${target}-section`).classList.remove('hidden');
+
+                // Chamar função de atualização da seção se existir
+                const updateFuncName = `update${target.charAt(0).toUpperCase() + target.slice(1)}`;
+                if (typeof window[updateFuncName] === 'function') {
+                    window[updateFuncName]();
+                }
+            });
+        });
+    </script>
+</body>
+</html>
